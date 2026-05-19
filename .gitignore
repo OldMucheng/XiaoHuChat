@@ -1,0 +1,47 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node / vendor dependencies
+node_modules/
+**/node_modules/
+
+# Runtime outputs
+logs/
+files/
+images/
+tmp/
+temp/
+cache/
+outputs/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local runtime/config directory
+XiaoHu_local_env/
+xiaohulocalenv/
+Xiaohulocalenv/
+
+# NapCat local runtime and generated files
+NapCat.Shell.Windows.OneKey/
+
+# Archived local duplicate code
+_archive/
+refactor/
