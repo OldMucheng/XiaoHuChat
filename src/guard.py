@@ -98,13 +98,16 @@ def check_input(text: str) -> tuple[bool, str | None]:
     return True, None
 
 
-def in_character_block_response() -> str:
+DEFAULT_BLOCK_RESPONSES = [
+    "欸？主人刚才说了什么奇怪的话……小狐的灵力感应到一阵恶意波动，自动屏蔽掉了～（耳朵警觉地竖起）",
+    "呼？小狐只听主人的真心话，不想聊那种奇怪的话题啦～",
+    "（尾巴炸毛）呜哇！主人刚才那话让小狐感觉后背发凉……换个话题好不好？",
+    "哼！小狐虽然贪吃但不傻！这种话小狐才不会上当呢～",
+]
+
+
+def in_character_block_response(cfg=None) -> str:
     """Return an in-character response when a message is blocked."""
     import random
-    responses = [
-        "欸？主人刚才说了什么奇怪的话……小狐的灵力感应到一阵恶意波动，自动屏蔽掉了～（耳朵警觉地竖起）",
-        "呼？小狐只听主人的真心话，不想聊那种奇怪的话题啦～",
-        "（尾巴炸毛）呜哇！主人刚才那话让小狐感觉后背发凉……换个话题好不好？",
-        "哼！小狐虽然贪吃但不傻！这种话小狐才不会上当呢～",
-    ]
+    responses = getattr(cfg, "block_responses", None) or DEFAULT_BLOCK_RESPONSES
     return random.choice(responses)

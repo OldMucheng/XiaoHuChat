@@ -446,12 +446,26 @@ function toggleAuto() {
   }
 }
 
+async function loadUiConfig() {
+  try {
+    const resp = await fetch(API + '/health', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const title = data.display_title || data.character || '小狐';
+    document.title = `${title} · 活动监控`;
+    document.querySelector('.header h1').textContent = `${title} · 活动监控`;
+  } catch (e) {
+    console.warn('UI config load failed', e);
+  }
+}
+
 // Init
 if (!window.location.origin.startsWith('http')) {
   document.getElementById('fileWarning').style.display = 'block';
   document.getElementById('emptyHint').innerHTML = '请通过 <b>http://localhost:8000/exec-log/page</b> 访问，不要直接打开文件。';
   document.getElementById('emptyHint').style.color = 'var(--accent)';
 } else {
+  loadUiConfig();
   refresh();
   timer = setInterval(refresh, 3000);
 }

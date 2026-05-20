@@ -17,11 +17,12 @@ from media_intent import (
 )
 
 
-def wrap_message(user_id: int, text: str, master_qq: int = 0, master_nick: str = "", nickname: str = "") -> str:
+def wrap_message(user_id: int, text: str, master_qq: int = 0, master_nick: str = "", nickname: str = "",
+                 user_reference: str = "主人", friend_reference: str = "主人的朋友") -> str:
     if master_qq and user_id == master_qq:
-        return f"（你的主人{master_nick or '主人'}来找你了）{text}"
+        return f"（你的{user_reference}{master_nick or user_reference}来找你了）{text}"
     display = nickname or str(user_id)
-    return f"（说话的是主人的朋友「{display}」）{text}"
+    return f"（说话的是{friend_reference}「{display}」）{text}"
 
 
 def build_image_cq_codes(image_paths: list[str]) -> str:

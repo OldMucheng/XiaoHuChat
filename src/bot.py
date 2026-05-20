@@ -571,7 +571,7 @@ class ChatBot:
         cmd = user_input.strip()
         if cmd in ("/reset", "/重置") or cmd.endswith("/reset") or cmd.endswith("/重置"):
             self.reset()
-            return "（小狐的记忆被清空了，重新开始～）"
+            return self.character.reset_message
         return None
 
     def chat(self, user_input: str, stream: bool = False, user_id: int = 0,
@@ -593,7 +593,7 @@ class ChatBot:
 
             safe, reason = check_input(user_input)
             if not safe:
-                resp = in_character_block_response()
+                resp = in_character_block_response(self.character)
                 with self._history_lock:
                     self.history.append(Message(role="user", content="[消息已被过滤]", speaker_name=speaker_name))
                     self.history.append(Message(role="assistant", content=resp))
@@ -665,7 +665,7 @@ class ChatBot:
 
             safe, reason = check_input(user_input)
             if not safe:
-                resp = in_character_block_response()
+                resp = in_character_block_response(self.character)
                 with self._history_lock:
                     self.history.append(Message(role="user", content="[消息已被过滤]", speaker_name=speaker_name))
                     self.history.append(Message(role="assistant", content=resp))
@@ -1685,11 +1685,7 @@ class ChatBot:
                             response = None
                             break
                         self._pending_tool_note = self._format_tool_log(tool_log)
-                        return (
-                            "呜……小狐的灵力连接中断了……可能是网络波动或者"
-                            "灵力源头不稳定。请稍等片刻再试一次，或者检查一下"
-                            "API密钥和网络连接～"
-                        )
+                        return self.character.connection_error_message
 
             if response is None:
                 continue
@@ -2519,7 +2515,7 @@ class ChatBot:
 
     def greet(self) -> str:
         """Generate a greeting to start the conversation."""
-        return self.chat("（请注意：这是对话的开始，请用你的角色身份主动打招呼，介绍自己）")
+        return self.chat(self.character.greeting_instruction)
 
 
 # ---------------------------------------------------------------------------

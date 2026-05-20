@@ -264,6 +264,27 @@ const typing = document.getElementById('typing');
 let sending = false;
 let sessionId = null;
 let pendingAttachments = [];
+let uiConfig = {
+  character: '小狐',
+  display_title: '小狐',
+  chat_placeholder: '和 小狐 说点什么，或上传附件…',
+  greeting_fallback: '呼呼～主人你好！小狐已经准备好啦～'
+};
+
+async function loadUiConfig() {
+  try {
+    const resp = await fetch(API + '/health', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    uiConfig = { ...uiConfig, ...data };
+    const title = uiConfig.display_title || uiConfig.character;
+    document.title = `${title} · Chat`;
+    document.querySelector('.name').textContent = title;
+    input.placeholder = uiConfig.chat_placeholder;
+  } catch (e) {
+    console.warn('UI config load failed', e);
+  }
+}
 
 // ===== Session =====
 async function createSession() {
@@ -449,7 +470,7 @@ async function resetChat() {
     const data = await resp.json();
     addBubble('bot', data.response);
   } catch (e) {
-    addBubble('bot', '呼呼～主人你好！小狐已经准备好啦～');
+    addBubble('bot', uiConfig.greeting_fallback);
   } finally {
     setSending(false);
   }
@@ -480,6 +501,7 @@ input.addEventListener('paste', e => {
 
 // ===== Init =====
 (async () => {
+  await loadUiConfig();
   await initSession();
   setSending(true);
   try {
@@ -491,7 +513,7 @@ input.addEventListener('paste', e => {
     const data = await resp.json();
     addBubble('bot', data.response);
   } catch (e) {
-    addBubble('bot', '呼呼～主人你好！小狐是你的狐娘助手，有什么需要小狐帮忙的吗？');
+    addBubble('bot', uiConfig.greeting_fallback);
   } finally {
     setSending(false);
   }

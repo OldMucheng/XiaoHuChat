@@ -126,10 +126,11 @@ def _qq_webhook_impl(
         cancel_execution(sid)
         bot = manager.get(sid)
         bot.reset()
+        reset_message = bot.character.reset_message
         if ev["type"] == "private":
-            send_private_msg(ev["user_id"], "（小狐的记忆被清空了，重新开始～）")
+            send_private_msg(ev["user_id"], reset_message)
         else:
-            send_group_msg(ev["group_id"], f"[CQ:at,qq={ev['user_id']}] （小狐的记忆被清空了，重新开始～）")
+            send_group_msg(ev["group_id"], f"[CQ:at,qq={ev['user_id']}] {reset_message}")
         return {"status": "reset", "session": sid}
 
     file_info = ev.get("file")
@@ -403,7 +404,10 @@ def _qq_webhook_impl(
         time.sleep(0.1)
 
     try:
-        wrapped = wrap_message(ev["user_id"], raw_msg + file_context, master_qq, master_nick, sender_nick)
+        wrapped = wrap_message(
+            ev["user_id"], raw_msg + file_context, master_qq, master_nick, sender_nick,
+            bot.character.user_reference, bot.character.friend_reference,
+        )
     except Exception:
         wrapped = raw_msg + file_context
 

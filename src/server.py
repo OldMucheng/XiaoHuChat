@@ -13,10 +13,12 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from bot import ChatBot
+from character_config import load_character
 from config import (
     ALLOWED_ORIGINS,
     API_KEY,
     BASE_URL,
+    CHARACTER_PATH,
     FILE_CHUNK_THRESHOLD_KB,
     FILE_MAX_SIZE_MB,
     FILES_DIR,
@@ -37,7 +39,9 @@ from monitor_routes import router as monitor_router
 from qq_routes import create_qq_router
 from vision_backend import analyze_doubao_image
 
-app = FastAPI(title="小狐 Chat API", version="1.0.0")
+SERVER_CHARACTER = load_character(CHARACTER_PATH)
+
+app = FastAPI(title=f"{SERVER_CHARACTER.display_title} Chat API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -261,7 +265,8 @@ class BotManager:
             kwargs["api_key"] = API_KEY
         # Each session gets its own subfolder under files/
         session_files_dir = os.path.join(FILES_DIR, sid)
-        return ChatBot(provider=provider, session_id=sid,
+        return ChatBot(character_path=CHARACTER_PATH,
+                       provider=provider, session_id=sid,
                        images_dir=IMAGES_DIR, files_dir=session_files_dir,
                        master_qq=MASTER_QQ, master_nick=MASTER_NICK,
                        **kwargs)
@@ -384,7 +389,10 @@ def root():
 def health():
     return {
         "status": "ok",
-        "character": "小狐 (Xiǎo Hú)",
+        "character": SERVER_CHARACTER.name,
+        "display_title": SERVER_CHARACTER.display_title,
+        "chat_placeholder": SERVER_CHARACTER.chat_placeholder,
+        "greeting_fallback": SERVER_CHARACTER.greeting_fallback,
         "sessions": manager.session_count,
         "model": MODEL or "default",
     }
@@ -1041,6 +1049,7 @@ def _warmup_prompt_cache():
 
         from bot import ChatBot
         warmup_bot = ChatBot(
+            character_path=CHARACTER_PATH,
             provider=provider,
             session_id="_warmup",
             images_dir=IMAGES_DIR,

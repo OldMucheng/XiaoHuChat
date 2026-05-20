@@ -10,7 +10,7 @@ from bot import ChatBot
 
 
 def main():
-    parser = argparse.ArgumentParser(description="小狐 - 可爱的狐娘对话机器人")
+    parser = argparse.ArgumentParser(description="可配置人设对话机器人")
     parser.add_argument("--character", default=CHARACTER_PATH, help="角色配置文件路径")
     parser.add_argument("--provider", default="openai", choices=["anthropic", "openai", "ollama"],
                         help="LLM 后端 (default: openai)")
@@ -70,12 +70,12 @@ def main():
     stream = not args.no_stream
     if stream:
         for token in bot.chat_stream(
-            "（请注意：这是对话的开始，请用你的角色身份主动打招呼，介绍自己）"
+            bot.character.greeting_instruction
         ):
             print(token, end="", flush=True)
         print()
     else:
-        greeting = bot.chat("（请注意：这是对话的开始，请用你的角色身份主动打招呼，介绍自己）")
+        greeting = bot.chat(bot.character.greeting_instruction)
         print(greeting)
     print()
 
@@ -84,19 +84,19 @@ def main():
         try:
             user_input = input("💬 你: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\n呼呼～主人下次再来找小狐玩哦～")
+            print(f"\n呼呼～{bot.character.user_reference}下次再来找{bot.character.self_reference}玩哦～")
             break
 
         if not user_input:
             continue
 
         if user_input == "/exit":
-            print("呼呼～主人拜拜！下次记得带油豆腐来看小狐～")
+            print(f"呼呼～{bot.character.user_reference}拜拜！下次记得带{bot.character.favorite_food}来看{bot.character.self_reference}～")
             break
 
         if user_input == "/reset":
             bot.reset()
-            print("（小狐的记忆被清空了，重新开始～）\n")
+            print(f"{bot.character.reset_message}\n")
             continue
 
         print(f"🐾 {bot.character.name}: ", end="", flush=True)
@@ -109,7 +109,7 @@ def main():
                 response = bot.chat(user_input)
                 print(response)
         except Exception as e:
-            print(f"\n（小狐的灵力突然不稳定了……错误：{e}）")
+            print(f"\n（{bot.character.self_reference}的灵力突然不稳定了……错误：{e}）")
         print()
 
 
